@@ -1,0 +1,114 @@
+Music Muter – Audio Setup + Setdown (Windows + VoiceMeeter)
+
+Goal
+- Let the Python service “hear” system audio (for classification) via VoiceMeeter B1,
+  while muting what the user hears by muting VoiceMeeter’s A1 bus when music is detected.
+
+Prerequisites
+- VoiceMeeter installed and working
+- Your Music_Muter_Service.py running successfully
+- You know your capture device index for “Voicemeeter Out B1” in sounddevice (you used 60)
+
+============================================================
+SETUP (enable everything)
+============================================================
+
+1) Set Windows default playback to VoiceMeeter
+1. Windows Settings → System → Sound
+2. Output device (default) = “VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)”
+   - This routes all system sound into VoiceMeeter’s Virtual Input strip.
+
+Optional:
+- In Volume mixer / App volume preferences, keep apps on Default unless you purposely override.
+
+------------------------------------------------------------
+2) Configure VoiceMeeter hardware output (what you hear)
+1. Open VoiceMeeter
+2. Top-right “Hardware Out”
+3. Set A1 to your real speakers/headphones device
+   Example: “WDM: Speakers (Realtek(R) Audio)” or your headset DAC
+
+Your script mutes/unmutes this bus via:
+- Bus[0].Mute = 1  (mute)
+- Bus[0].Mute = 0  (unmute)
+
+------------------------------------------------------------
+3) Ensure VoiceMeeter is feeding B1 (what Python records)
+1. In VoiceMeeter, locate the “Virtual Input” strip (VAIO)
+2. Enable the B output on that strip:
+   - Turn ON “B” (or “B1” depending on your UI)
+   This sends the Virtual Input audio to the B1 bus.
+
+------------------------------------------------------------
+4) Quick verification
+A) Play audio:
+- You should hear it (through A1)
+- Virtual Input meters should move
+
+B) Confirm B/B1 is active:
+- B/B1 button ON on Virtual Input strip
+
+C) Run the service:
+- Start VoiceMeeter first
+- Run: py "source/Music_Muter_Service.py"
+- When music detected → audio should mute
+- When not music → audio returns
+
+------------------------------------------------------------
+5) If it mutes the wrong output (A1 vs A2/A3)
+Change in script:
+- AUDIBLE_BUS_INDEX = 0  (A1)
+- 1 = A2
+- 2 = A3
+
+============================================================
+SETDOWN (disable / restore your PC to normal)
+============================================================
+
+1) Stop the Python service safely
+- Press Ctrl+C in the console running Music_Muter_Service.py
+- Wait 1–2 seconds
+- The script’s finally-block should unmute audio automatically (Bus[0].Mute=0)
+
+If audio remains muted:
+- Open VoiceMeeter and manually unmute A1 / ensure “Mute” is off
+- Or restart VoiceMeeter
+
+------------------------------------------------------------
+2) Restore Windows default playback device (bypass VoiceMeeter)
+If you don’t want system audio going through VoiceMeeter anymore:
+1. Windows Settings → System → Sound
+2. Output device (default) = your real device
+   Example: “Speakers (Realtek(R) Audio)” / your headset
+
+Result:
+- Apps output directly to the speakers again
+- VoiceMeeter will no longer be in the main audio path (unless you select it manually)
+
+------------------------------------------------------------
+3) Reset VoiceMeeter routing (optional cleanup)
+In VoiceMeeter:
+1. On the Virtual Input strip (VAIO):
+   - Turn OFF B/B1 if you don’t want to feed the virtual bus anymore
+2. In Hardware Out:
+   - You may leave A1 set to your device (harmless), or set it back as you prefer
+
+------------------------------------------------------------
+4) Confirm everything is normal
+- Play a YouTube video
+- You should hear audio directly even if VoiceMeeter is closed
+- In Windows Sound settings, the default output should be your real speakers/headphones
+
+============================================================
+Troubleshooting notes
+============================================================
+
+- If VBVMR_Login fails:
+  - VoiceMeeter must be running
+  - Confirm VOICEMEETER_DLL points to VoicemeeterRemote64.dll
+  - Confirm Python is 64-bit
+
+- If classifier stops hearing audio:
+  - Windows default output must be VoiceMeeter Input (during SETUP)
+  - B/B1 must be enabled on Virtual Input strip
+  - DEVICE_INDEX must still match “Voicemeeter Out B1”

@@ -1,0 +1,37 @@
+"Music/Not Music" Classifier
+
+=How Audio Works:
+-1 second split in N Hz (16,000 Hz)
+-each Hz stores the amplitude of the vibration in 16 bits(between -32000 and 32000, we normally normalize to -1 and 1)
+-each Hz is a feature
+
+=Reduce Features Count:
+-Mel-Frequency Cepstral Coefficients keeps only what human ear can receive, reducing to 13-40 feature per frame(25ms),resulting to maximum 1600 feature per 1 sec
+Music is easily distinguishable.Also, we want a fast response as our classifier will run as a continuous service,so we will go with a MFCC and Neural Network architecture.
+-Note: We will use the Delta-Delta MFCC to detect audio acceleration over time, as music is rhythmic and repetitive,which will increase accuracy.
+
+=Audio to Features Pipeline:
+-Receive Audio
+-Pass to librosa to sample audio into mono N hz by transforming a M seconds audio to N*M 1D array
+-Split audio into frames(25ms/frame) with an overlap value(40 frame with overlapping frames resulting to nearly 87 frame/sec)
+-Pass to librosa to apply MFCC which returns a table of coefficients of each frame
+-Apply Delta Delta using librosa and stacking them with the original dataset
+-Audio dataset can have various lengths so a data unit may be 1 second so 87 frame and another 2 seconds so 174 frame.
+Hence we should either make all units have a fixed size Or apply mean and std for each coefficient of this unit to have one row of coefficients means and stds in each audio clip(78 features in result).
+-This final vector is fed to the NN with a label(1/0)
+
+=NN architecture:
+Input:78, Dense:64, ReLU, Dropout:0.3, Dense:32, ReLU, Dropout:0.2, Dense:1, Sigmoid
+
+=Dataset finding
+-Music: 1.1GB Wav song tracks
+-Not Music: 1.06GB speech and non speech diverse audio tracks
+*Data is at "D:/AI Dataset/Music" and "D:/AI Dataset/Not Music" and all tracks are under these 2 folders so training label will be the parent of the file
+*This data will be broke to 1 second samples with an overlap for richness
+
+=Live Audio Classification:
+- Install a sound mixer and set it as default audio output
+- make a branch for the device's speaker and another that gets captured by python
+- classify audio at time T
+- if music then mute time T+1
+- we make branch so if T+1 is muted, this time will still get its audio instead of a silent audio due to muting.
