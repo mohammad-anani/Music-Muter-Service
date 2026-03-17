@@ -4,6 +4,7 @@ from tensorflow.keras.layers import Dense, Dropout, Input
 
 MODEL_SAVE_PATH = "assets/music_classifier.h5"
 
+# Neural network architecture
 def build_music_classifier(input_dim=78):
   model = Sequential([
     Input(shape=(input_dim,)),

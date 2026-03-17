@@ -3,7 +3,7 @@ import time
 import logging
 import ctypes
 from ctypes import wintypes
-
+from Model_Building import MODEL_SAVE_PATH
 import numpy as np
 import sounddevice as sd
 from scipy.signal import resample_poly  # pip install scipy
@@ -12,7 +12,7 @@ from tensorflow.keras.models import load_model
 from Classify_Audio import classify_audio_file, SR as MODEL_SR, CLIP_SAMPLES
 
 # ---------------- CONFIG ----------------
-MODEL_PATH = "assets/music_classifier.h5"
+MODEL_PATH = MODEL_SAVE_PATH
 MUSIC_THRESHOLD = 0.7
 
 # Capture device: Voicemeeter Out B1 (WASAPI)
@@ -133,12 +133,12 @@ def audio_callback(indata, frames, time_info, status):
     is_music = (label == "Music") and (score >= MUSIC_THRESHOLD)
 
     if is_music and not speakers_muted:
-        logger.info(f"Music detected (score={score:.3f}) → MUTING SPEAKERS (Bus[{AUDIBLE_BUS_INDEX}].Mute=1)")
+        logger.info(f"Music detected (score={score:.3f}) → MUTING\n")
         set_speakers_muted(audio_callback.vm, True)
         speakers_muted = True
 
     elif (not is_music) and speakers_muted:
-        logger.info(f"Not music (score={score:.3f}) → UNMUTING SPEAKERS (Bus[{AUDIBLE_BUS_INDEX}].Mute=0)")
+        logger.info(f"Not music (score={score:.3f}) → UNMUTING\n")
         set_speakers_muted(audio_callback.vm, False)
         speakers_muted = False
 

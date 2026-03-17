@@ -4,16 +4,20 @@ import librosa
 from tensorflow.keras.models import load_model
 from Data_Preprocessing import audio_to_features
 import warnings
+from Model_Building import MODEL_SAVE_PATH
+from Data_Preprocessing import SR,CLIP_DURATION,CLIP_SAMPLES
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", category=UserWarning)
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
+#Audio to numbers params 
+N_MFCC = 13
+N_FFT = 512
+HOP_LENGTH = 160
+WIN_LENGTH = 400
+
 AUDIO_FOLDER = "audio"
-MODEL_PATH = "assets/music_classifier.h5"
-SR = 16000
-CLIP_DURATION = 1.0
-CLIP_SAMPLES = int(SR * CLIP_DURATION)
 MUSIC_THRESHOLD = 0.7
 MAYBE_MUSIC_THRESHOLD = 0.5
 
@@ -28,7 +32,7 @@ def classify_audio_file(file_path, model, y_clip=None):
   features = features.reshape(1, -1)
   pred = model.predict(features, verbose=0)[0][0]
 
-  print("Predicted "+ str(pred))
+  # print("Predicted "+ str(pred))
 
   if pred < MAYBE_MUSIC_THRESHOLD:
     label = "Not Music"
@@ -72,11 +76,11 @@ def classify_n_seconds(file_path, model, n_seconds=1):
   return label, score
 
 def classify_audio_folder(clip_length):
-  if not os.path.exists(MODEL_PATH):
-    print(f"Error: Model file '{MODEL_PATH}' not found.")
+  if not os.path.exists(MODEL_SAVE_PATH):
+    print(f"Error: Model file '{MODEL_SAVE_PATH}' not found.")
     return "Error", 0.0
 
-  model = load_model(MODEL_PATH)
+  model = load_model(MODEL_SAVE_PATH)
 
   audio_extensions = [".wav", ".mp3", ".flac", ".ogg", ".m4a"]
   audio_files = [

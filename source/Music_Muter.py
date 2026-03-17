@@ -2,12 +2,15 @@ import os
 import numpy as np
 import librosa
 import soundfile as sf
+from Model_Building import MODEL_SAVE_PATH
 from Classify_Audio import classify_audio_file, SR, CLIP_SAMPLES, MUSIC_THRESHOLD, MAYBE_MUSIC_THRESHOLD
 from tensorflow.keras.models import load_model
 
-OUTPUT_FOLDER = "muted_output"
-MODEL_PATH = "assets/music_classifier.h5"
 
+
+OUTPUT_FOLDER = "muted_output"
+
+#Gets a file and makes a new file with muted music
 def mute_next_after_music(file_path):
   if not os.path.exists(file_path):
     print(f"Error: Audio file '{file_path}' not found.")
@@ -16,7 +19,7 @@ def mute_next_after_music(file_path):
   if not os.path.exists(OUTPUT_FOLDER):
     os.makedirs(OUTPUT_FOLDER)
 
-  model = load_model(MODEL_PATH)
+  model = load_model(MODEL_SAVE_PATH)
   y, _ = librosa.load(file_path, sr=SR, mono=True)
   total_samples = len(y)
   num_clips = int(np.ceil(total_samples / CLIP_SAMPLES))

@@ -11,22 +11,27 @@ warnings.filterwarnings("ignore")
 MUSIC_PATH = r"D:/AI Dataset/Music"
 NOT_MUSIC_PATH = r"D:/AI Dataset/Not Music"
 
-OUTPUT_FEATURES = "assets/X_features.npy"
-OUTPUT_LABELS = "assets/y_labels.npy"
+FEATURES_FILE = "assets/X_features.npy"
+LABELS_FILE = "assets/y_labels.npy"
 
+#Sample rate(how many divisions 1 second has)
 SR = 16000
 CLIP_DURATION = 1.0
+
+#samples per clip
 CLIP_SAMPLES = int(SR * CLIP_DURATION)
 
+#instead of dividing audio to consecutive seconds, we also add overlapping audio between each second
 HOP_OVERLAP = 0.5
 CLIP_HOP = int(CLIP_SAMPLES * (1 - HOP_OVERLAP))
 
+#Audio to numbers params 
 N_MFCC = 13
 N_FFT = 512
 HOP_LENGTH = 160
 WIN_LENGTH = 400
 
-
+#transforms a clip from an audio file to array of numbers
 def audio_to_features(y_1sec):
   mfcc = librosa.feature.mfcc(
     y=y_1sec,
@@ -44,7 +49,7 @@ def audio_to_features(y_1sec):
 
   return features
 
-
+#extract features from one audio file
 def process_file(filepath, label):
   try:
     y, sr = librosa.load(filepath, sr=SR, mono=True)
@@ -64,7 +69,7 @@ def process_file(filepath, label):
     print(f"Error processing {filepath}: {e}")
     return []
 
-
+#Get the audio files from a folder
 def collect_files(folder):
   audio_extensions = [".wav", ".mp3", ".flac", ".ogg", ".m4a"]
   files = []
@@ -74,7 +79,7 @@ def collect_files(folder):
         files.append(os.path.join(root, file))
   return files
 
-
+#Construct the final features and labels arrays ready for training
 def build_dataset():
   X = []
   y = []
@@ -117,9 +122,9 @@ if __name__ == "__main__":
   X = X[indices]
   y = y[indices]
 
-  np.save(OUTPUT_FEATURES, X)
-  np.save(OUTPUT_LABELS, y)
+  np.save(FEATURES_FILE, X)
+  np.save(LABELS_FILE, y)
 
   print("\nSaved:")
-  print(OUTPUT_FEATURES)
-  print(OUTPUT_LABELS)
+  print(FEATURES_FILE)
+  print(LABELS_FILE)

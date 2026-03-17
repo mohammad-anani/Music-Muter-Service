@@ -1,17 +1,15 @@
 import numpy as np
 import tensorflow as tf
-from Model_Building import build_music_classifier
+from Model_Building import build_music_classifier,MODEL_SAVE_PATH
+from Data_Preprocessing import FEATURES_FILE,LABELS_FILE
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
-FEATURES_FILE = "assets/X_features.npy"
-LABELS_FILE = "assets/y_labels.npy"
-
-MODEL_SAVE_PATH = "assets/music_classifier.h5"
 EPOCHS = 50
 BATCH_SIZE = 64
 VALIDATION_SPLIT = 0.2
 PATIENCE = 5
 
+#Get the preprocessed features and labels and get the model and train it
 def train_model():
   X = np.load(FEATURES_FILE)
   y = np.load(LABELS_FILE)
